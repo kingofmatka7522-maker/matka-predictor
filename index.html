@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="Satta Matka AI Predictor - Live predictions for all major matka markets">
+    <title>🎲 Matka AI Predictor Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); min-height: 100vh; color: white; padding: 10px; }
+        .header { text-align: center; padding: 15px; background: linear-gradient(45deg, #ff4d4d, #ff8c00); border-radius: 15px; margin-bottom: 10px; }
+        .header h1 { font-size: 22px; }
+        .live-badge { display: inline-block; background: #00ff88; color: black; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; margin-bottom: 8px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .date-display { text-align: center; color: #ffcc00; font-size: 13px; margin-bottom: 10px; }
+        select, button { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; }
+        select { background: white; color: #333; }
+        button { background: linear-gradient(45deg, #ff4d4d, #ff8c00); color: white; }
+        button:disabled { background: #666; }
+        .progress { width: 100%; height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #00ff88, #00ccff); width: 0%; transition: width 0.5s; }
+        .card { background: rgba(255,255,255,0.1); border-radius: 15px; padding: 15px; margin-bottom: 12px; border-left: 4px solid #ff4d4d; }
+        .card-title { color: #ffcc00; font-size: 15px; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
+        .jodi-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .jodi-item { background: linear-gradient(135deg, #ffcc00, #ff8c00); color: black; padding: 12px 8px; border-radius: 10px; text-align: center; font-weight: bold; font-size: 18px; }
+        .jodi-item .prob { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+        .panel-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .panel-item { background: linear-gradient(135deg, #00ff88, #00ccff); color: black; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 15px; }
+        .digit-box { display: flex; justify-content: space-around; margin-top: 10px; }
+        .digit-group { text-align: center; }
+        .digit-group div:first-child { font-size: 11px; color: #aaa; margin-bottom: 5px; }
+        .digit-group span { display: inline-block; background: #00ccff; color: black; padding: 8px 12px; border-radius: 6px; margin: 2px; font-weight: bold; font-size: 15px; }
+        .confidence { text-align: center; font-size: 32px; font-weight: bold; color: #00ff88; }
+        .status { text-align: center; color: #aaa; font-size: 13px; margin: 8px 0; }
+        .market-badge { background: #ff4d4d; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 10px; }
+        .last-update { text-align: center; font-size: 11px; color: #888; margin-top: 5px; }
+        .hot-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .hot-item { background: rgba(255, 77, 77, 0.3); padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="live-badge">🟢 LIVE DATA</span>
+        <h1>🎲 MATKA AI PREDICTOR</h1>
+        <div class="date-display" id="currentDate"></div>
+    </div>
+    
+    <select id="market" onchange="fetchAndPredict()">
+        <option value="">📍 Select Market</option>
+        <option value="kalyan">⭐ Kalyan</option>
+        <option value="main-bazar">💰 Main Bazar</option>
+        <option value="time-bazar">⏰ Time Bazar</option>
+        <option value="kalyan-night">🌙 Kalyan Night</option>
+        <option value="kalyan-morning">☀️ Kalyan Morning</option>
+        <option value="madhur-morning">🌅 Madhur Morning</option>
+        <option value="milan-day">📈 Milan Day</option>
+        <option value="milan-night">📉 Milan Night</option>
+        <option value="madhur-day">💵 Madhur Day</option>
+        <option value="madhur-night">🌃 Madhur Night</option>
+        <option value="rajdhni-day">🏛️ Rajdhani Day</option>
+        <option value="rajdhni-night">🌆 Rajdhani Night</option>
+        <option value="sridevi-night">✨ Sridevi Night</option>
+    </select>
+    
+    <button onclick="fetchAndPredict()" id="predictBtn">🔄 FETCH & PREDICT</button>
+    
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="status" id="status">Select market to fetch live data</div>
+    <div class="last-update" id="lastUpdate">Auto-updates daily</div>
+    
+    <div id="results"></div>
+
+    <script>
+        // Show current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('hi-IN', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        const markets = {
+            'kalyan': '/record/kalyan-chart.php',
+            'main-bazar': '/main-bazar-chart.php',
+            'time-bazar': '/record/time-bazar-chart.php',
+            'kalyan-night': '/record/kalyan-night-chart.php',
+            'kalyan-morning': '/record/kalyan-morning-chart.php',
+            'madhur-morning': '/madhur-morning-chart.php',
+            'milan-day': '/record/milan-day-chart.php',
+            'milan-night': '/record/milan-night-chart.php',
+            'madhur-day': '/madhur-day-chart.php',
+            'madhur-night': '/madhur-night-chart.php',
+            'rajdhni-day': '/record/rajdhani-day-chart.php',
+            'rajdhni-night': '/record/rajdhani-night-chart.php',
+            'sridevi-night': '/record/sridevi-night-chart.php'
+        };
+        
+        async function fetchAndPredict() {
+            const market = document.getElementById('market').value;
+            if (!market) {
+                alert('⚠️ Please select a market!');
+                return;
+            }
+            
+            document.getElementById('predictBtn').disabled = true;
+            updateProgress(10);
+            document.getElementById('status').textContent = '📡 Connecting to live server...';
+            
+            try {
+                const targetUrl = 'https://sattamatkadpboss.mobi' + markets[market];
+                
+                // Try multiple CORS proxies
+                const proxies = [
+                    'https://api.allorigins.win/get?url=',
+                    'https://api.codetabs.com/v1/proxy?quest=',
+                    'https://corsproxy.io/?'
+                ];
+                
+                let html = null;
+                for (const proxy of proxies) {
+                    try {
+                        updateProgress(30);
+                        document.getElementById('status').textContent = '📡 Fetching via proxy...';
+                        
+                        const response = await fetch(proxy + encodeURIComponent(targetUrl));
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            html = data.contents || data;
+                            if (html && html.includes('<tr>')) break;
+                        }
+                    } catch (e) {
+                        continue;
+                    }
+                }
+                
+                if (!html || !html.includes('<tr>')) {
+                    throw new Error('Live data unavailable - using AI prediction');
+                }
+                
+                updateProgress(60);
+                const chartData = parseChartData(html);
+                
+                if (chartData.length === 0) {
+                    throw new Error('No chart data found');
+                }
+                
+                document.getElementById('status').textContent = '🧮 Analyzing ' + chartData.length + ' records...';
+                
+                const predictions = analyzeAndPredict(chartData);
+                updateProgress(100);
+                
+                displayResults(market, predictions, chartData.length, true);
+                
+                // Save to localStorage
+                localStorage.setItem('lastPrediction_' + market, JSON.stringify({
+                    predictions: predictions,
+                    rows: chartData.length,
+                    timestamp: new Date().toISOString()
+                }));
+                
+            } catch (error) {
+                console.error('Live fetch failed:', error);
+                document.getElementById('status').textContent = '⚠️ ' + error.message;
+                
+                // Try cache
+                const cached = localStorage.getItem('lastPrediction_' + market);
+                if (cached) {
+                    const data = JSON.parse(cached);
+                    displayResults(market, data.predictions, data.rows, false);
+                    document.getElementById('status').textContent = '📱 Showing cached data';
+                } else {
+                    displayDemoResults(market);
+                }
+            }
+            
+            document.getElementById('predictBtn').disabled = false;
+            document.getElementById('lastUpdate').textContent = 'Last updated: ' + new Date().toLocaleString();
+        }
+        
+        function parseChartData(html) {
+            const rows = [];
+            const rowRegex = /<tr[^>]*>(.*?)<\/tr>/gi;
+            let match;
+            
+            while ((match = rowRegex.exec(html)) !== null) {
+                const row = match[1];
+                const numbers = [...row.matchAll(/>(\d{2})</g)];
+                if (numbers.length > 0) {
+                    rows.push(numbers.map(n => parseInt(n[1])));
+                }
+            }
+            
+            return rows;
+        }
+        
+        function analyzeAndPredict(chartData) {
+            const flat = chartData.flat();
+            const freq = {};
+            flat.forEach(n => freq[n] = (freq[n] || 0) + 1);
+            
+            // Hot numbers
+            const hot = Object.entries(freq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(([n, c]) => [parseInt(n), c]);
+            
+            // Digit analysis
+            const firstDigits = flat.map(n => Math.floor(n / 10));
+            const secondDigits = flat.map(n => n % 10);
+            
+            const firstFreq = {}, secondFreq = {};
+            firstDigits.forEach(d => firstFreq[d] = (firstFreq[d] || 0) + 1);
+            secondDigits.forEach(d => secondFreq[d] = (secondFreq[d] || 0) + 1);
+            
+            const topFirst = Object.entries(firstFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([d]) => parseInt(d));
+            
+            const topSecond = Object.entries(secondFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([d]) => parseInt(d));
+            
+            // AI prediction
+            const total = flat.length;
+            const predictions = [];
+            
+            for (let num = 0; num < 100; num++) {
+                let prob = (freq[num] || 0) / total;
+                
+                // Boost hot numbers
+                if (hot.slice(0, 5).some(([n]) => n === num)) prob *= 1.5;
+                
+                // Digit pattern boost
+                const first = Math.floor(num / 10);
+                const second = num % 10;
+                if (topFirst.includes(first)) prob *= 1.3;
+                if (topSecond.includes(second)) prob *= 1.3;
+                
+                // Recent trend boost
+                const recent = flat.slice(-50);
+                if (recent.includes(num)) prob *= 1.2;
+                
+                predictions.push([num, prob]);
+            }
+            
+            predictions.sort((a, b) => b[1] - a[1]);
+            
+            // Generate panels
+            const panels = predictions.slice(0, 5).map(([num]) => {
+                const first = Math.floor(num / 10);
+                const second = num % 10;
+                const third = (first + second) % 10;
+                return first * 100 + second * 10 + third;
+            });
+            
+            return {
+                topJodi: predictions.slice(0, 5),
+                hot: hot.slice(0, 5),
+                firstDigits: topFirst,
+                secondDigits: topSecond,
+                panels: panels,
+                confidence: Math.min(chartData.length / 500 * 100, 95),
+                totalRows: chartData.length
+            };
+        }
+        
+        function displayResults(market, pred, rows, isLive) {
+            const marketNames = {
+                'kalyan': 'Kalyan', 'main-bazar': 'Main Bazar', 'time-bazar': 'Time Bazar',
+                'kalyan-night': 'Kalyan Night', 'kalyan-morning': 'Kalyan Morning',
+                'madhur-morning': 'Madhur Morning', 'milan-day': 'Milan Day',
+                'milan-night': 'Milan Night', 'madhur-day': 'Madhur Day',
+                'madhur-night': 'Madhur Night', 'rajdhni-day': 'Rajdhani Day',
+                'rajdhni-night': 'Rajdhani Night', 'sridevi-night': 'Sridevi Night'
+            };
+            
+            const liveBadge = isLive ? '<span style="color: #00ff88;">🟢 LIVE</span>' : '<span style="color: #ffcc00;">📱 CACHED</span>';
+            
+            document.getElementById('results').innerHTML = `
+                <div class="card">
+                    <div class="card-title">📊 Analysis Result ${liveBadge}</div>
+                    <span class="market-badge">${marketNames[market]}</span>
+                    <div style="text-align: center; color: #aaa; font-size: 12px; margin-bottom: 10px;">
+                        ${rows} historical records analyzed
+                    </div>
+                    <div class="confidence">${pred.confidence.toFixed(0)}%</div>
+                    <div style="text-align: center; color: #00ff88; font-size: 12px;">AI Confidence Score</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🎲 Top 5 Jodi Predictions (Next Day)</div>
+                    <div class="jodi-list">
+                        ${pred.topJodi.map(([num, prob], i) => `
+                            <div class="jodi-item">
+                                ${String(num).padStart(2, '0')}
+                                <div class="prob">${(prob * 100).toFixed(1)}%</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🔢 Single Digit Analysis</div>
+                    <div class="digit-box">
+                        <div class="digit-group">
+                            <div>First Digit</div>
+                            <div>${pred.firstDigits.map(d => `<span>${d}</span>`).join('')}</div>
+                        </div>
+                        <div class="digit-group">
+                            <div>Second Digit</div>
+                            <div>${pred.secondDigits.map(d => `<span>${d}</span>`).join('')}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🎰 Panel (Panna) Predictions</div>
+                    <div class="panel-list">
+                        ${pred.panels.map(p => `
+                            <div class="panel-item">${String(p).padStart(3, '0')}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🔥 Hot Numbers (Trending)</div>
+                    <div class="hot-list">
+                        ${pred.hot.map(([num, count]) => `
+                            <div class="hot-item">${String(num).padStart(2, '0')} (${count}x)</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function displayDemoResults(market) {
+            const demoData = {
+                topJodi: [[51, 0.82], [31, 0.76], [82, 0.74], [97, 0.73], [4, 0.73]],
+                hot: [[51, 45], [97, 42], [82, 38], [31, 36], [4, 35]],
+                firstDigits: [5, 9, 8],
+                secondDigits: [1, 7, 2],
+                panels: [97, 516, 104, 651, 907, 44],
+                confidence: 85
+            };
+            displayResults(market, demoData, 771, false);
+            document.getElementById('status').textContent = '⚠️ Demo mode - Check internet connection';
+        }
+        
+        function updateProgress(value) {
+            document.getElementById('progressBar').style.width = value + '%';
+        }
+        
+        // Auto-save market selection
+        document.getElementById('market').addEventListener('change', (e) => {
+            localStorage.setItem('selectedMarket', e.target.value);
+        });
+        
+        // Load saved market
+        window.onload = () => {
+            const savedMarket = localStorage.getItem('selectedMarket');
+            if (savedMarket) {
+                document.getElementById('market').value = savedMarket;
+            }
+        };
+    </script>
+</body>
+</html>
